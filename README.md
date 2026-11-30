@@ -132,3 +132,108 @@ Controlled failure scenarios implemented:
 - [ ] Prometheus and Grafana integration
 - [ ] Production-style incident simulations
 
+
+## Production Application Server - Gunicorn
+
+The Flask application is served using Gunicorn, a
+production-capable Python WSGI HTTP server.
+
+### Application Architecture
+
+```mermaid
+flowchart TD
+    A[HTTP Client] --> B[Gunicorn Listening Socket]
+    M[Gunicorn Master] -. Supervises .-> C[Worker 1]
+    M -. Supervises .-> D[Worker 2]
+    B --> C
+    B --> D
+    C --> E[Flask Application Instance]
+    D --> F[Flask Application Instance]
+```
+
+### Start the Application
+
+```bash
+source .venv/bin/activate
+uv pip install -r requirements.txt
+gunicorn -c gunicorn.conf.py app.main:app
+```
+
+### Gunicorn Configuration
+
+| Parameter | Default Value |
+|-----------|---------------|
+| Bind Address | 127.0.0.1:8000 |
+| Workers | 2 |
+| Worker Class | sync |
+| Worker Timeout | 30 seconds |
+| Graceful Timeout | 30 seconds |
+| Access Logging | stdout |
+| Error Logging | stderr |
+
+### Environment Variables
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| GUNICORN_BIND | 127.0.0.1:8000 | Server binding |
+| WEB_CONCURRENCY | 2 | Number of workers |
+
+Example runtime configuration override:
+
+```bash
+WEB_CONCURRENCY=4 gunicorn -c gunicorn.conf.py app.main:app
+```
+
+### Configuration Validation
+
+```bash
+gunicorn --check-config -c gunicorn.conf.py app.main:app
+```
+
+### Application Health Verification
+
+```bash
+curl -i http://127.0.0.1:8000/health
+curl -i http://127.0.0.1:8000/ready
+```
+
+### Automated Testing
+
+```bash
+python -m pytest -v
+```
+
+Latest local test results:
+
+- Total tests: 5
+- Passed: 5
+- Failed: 0
+- Execution time: 0.11 seconds
+- Exit code: 0
+
+### Reliability and Resilience Testing
+
+The following scenarios have been practically validated:
+
+- Gunicorn master-worker process architecture.
+- Multiple worker processes.
+- Liveness and readiness endpoints.
+- Unexpected worker termination using SIGKILL.
+- Automatic worker replacement.
+- Post-recovery application health.
+- Orderly shutdown using SIGTERM.
+- Environment-based worker configuration.
+- Configuration validation and regression testing.
+
+During a controlled worker failure experiment,
+Gunicorn automatically replaced the terminated worker
+without restarting the master process.
+
+Application health was verified after recovery.
+Continuous availability during failure was not measured.
+
+### Incident Reports
+
+- [Incident 001 - Python Runtime Failure](docs/incidents/001-python-runtime-failure.md)
+- [Incident 002 - Gunicorn Worker Failure](docs/incidents/002-gunicorn-worker-failure.md)
+
