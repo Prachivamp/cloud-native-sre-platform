@@ -1,0 +1,37 @@
+# Git repository
+.git/
+.gitignore
+
+# Python virtual environments
+.venv/
+.venv-prod/
+
+# Python cache
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+
+# Testing and documentation
+tests/
+docs/
+requirements-dev.txt
+README.md
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Logs
+**/*.log
+
+# macOS files
+**/.DS_Store
+
+# Terraform files and state
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/*.tfvars.json
